@@ -1,5 +1,3 @@
-alert("Witaj NA PK!");
-
 const storageKey = 'theme';
 const themeToggle = document.querySelector('.theme-toggle');
 const themeIcon = themeToggle?.querySelector('i') ?? null;

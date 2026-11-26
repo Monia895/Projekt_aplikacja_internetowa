@@ -14,6 +14,8 @@ $routing->get('/', DefaultController::class, 'index');
 $routing->get('/quiz', DefaultController::class, 'quiz');
 $routing->get('/products', ProductController::class, 'index');
 $routing->get('/products/{id}', ProductController::class, 'show');
+$routing->get('/routine', DefaultController::class, 'routine');
+$routing->get('/analyzer', DefaultController::class, 'analyzer');
 
 $routeFound = $routing->dispatch(
     $_SERVER['REQUEST_METHOD'],
