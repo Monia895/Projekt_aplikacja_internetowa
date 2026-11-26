@@ -1,5 +1,6 @@
 /* 1. Zmienne CSS (tokeny projektu) */
 :root {
+    color-scheme: light;
   --color-brand: #6d4c5b;
   --color-brand-hover: #573b48;
   --color-text: #221d20;
@@ -22,6 +23,7 @@
 }
 
 [data-theme="dark"] {
+    color-scheme: dark;
   --color-brand: #d19cb4;
   --color-brand-hover: #e0b4c8;
   --color-text: #f6f2f4;
@@ -438,4 +440,46 @@ textarea:focus-visible {
     grid-template-columns: 2fr 1fr auto;
   }
 }
+}
+
+/* 10. Przełącznik motywu (Theme data) */
+html {
+  background-color: var(--color-background);
+}
+
+.theme-toggle {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10;
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background-color: var(--color-surface-soft);
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-brand) 55%, white);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .nav-link,
+  .btn {
+    transition: none;
+  }
 }
