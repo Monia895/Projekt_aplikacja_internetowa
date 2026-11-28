@@ -4,6 +4,9 @@ declare(strict_types=1);
 use App\Controller\DefaultController;
 use App\Controller\ProductController;
 use App\Routing;
+use App\Database;
+use App\Repository\ProductRepository;
+
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
@@ -13,9 +16,11 @@ $routing = new Routing();
 $routing->get('/', DefaultController::class, 'index');
 $routing->get('/quiz', DefaultController::class, 'quiz');
 $routing->get('/products', ProductController::class, 'index');
+$routing->post('/products', ProductController::class, 'index');
 $routing->get('/products/{id}', ProductController::class, 'show');
 $routing->get('/routine', DefaultController::class, 'routine');
 $routing->get('/analyzer', DefaultController::class, 'analyzer');
+
 
 $routeFound = $routing->dispatch(
     $_SERVER['REQUEST_METHOD'],

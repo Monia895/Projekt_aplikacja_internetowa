@@ -1,22 +1,60 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Database;
+use App\Model\Product;
+use App\Repository\ProductRepository;
+use PDOException;
+
 final class ProductController extends AppController
 {
-    public function index(): void
+    private ProductRepository $productRepository;
+
+    public function __construct(?ProductRepository $productRepository = null)
     {
-        $this->render('products', [
-            'pageTitle' => 'Katalog kosmetyków | SkinHarmony',
-        ]);
+        $this->productRepository = $productRepository
+            ?? new ProductRepository((new Database())->connect());
     }
 
-    public function show(int $id): void
+    public function index(): void
     {
-        $this->render('product-details', [
-            'pageTitle' => 'Szczegóły produktu | SkinHarmony',
-            'productId' => $id,
-        ]);
+        $error = null;
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $name = trim((string) ($_POST['name'] ?? ''));
+            $description = trim((string) ($_POST['description'] ?? ''));
+            $status = (string) ($_POST['status'] ?? 'active');
+
+            if ($name === '') {
+                $error = 'Nazwa kosmetyku jest wymagana.';
+            } else {
+                try {
+                    $product = new Product(
+                        null,
+                        $name,
+                        $description === '' ? null : $description,
+                        $status,
+                    );
+                    $this->productRepository->save($product);
+
+                    header('Location: /products');
+                    exit;
+                } catch (PDOException) {
+                    $error = 'Baza odrzuciła dane (np. niedozwolony status produktu).';
+                }
+            }
+        }
+
+        $products = $this->productRepository->findAll();
+        $pageTitle = 'Wirtualna półka — SkinHarmony';
+
+        ob_start();
+        require dirname(__DIR__, 2) . '/public/views/products.html.php';
+        $content = (string) ob_get_clean();
+
+        require dirname(__DIR__, 2) . '/public/views/layout.html.php';
     }
 }

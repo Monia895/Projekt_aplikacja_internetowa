@@ -6,3 +6,4 @@ vendor/
 node_modules/
 docker/data/
 /vendor/
+Add-Content -Path .gitignore -Value "`nconfig.php"
