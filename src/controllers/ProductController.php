@@ -21,6 +21,18 @@ final class ProductController extends AppController
 
     public function index(): void
     {
+        $products = $this->productRepository->findAll();
+        $pageTitle = 'Wirtualna półka — SkinHarmony';
+
+        ob_start();
+        require dirname(__DIR__, 2) . '/public/views/products.html.php';
+        $content = (string) ob_get_clean();
+
+        require dirname(__DIR__, 2) . '/public/views/layout.html.php';
+    }
+
+    public function create(): void
+    {
         $error = null;
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -48,11 +60,10 @@ final class ProductController extends AppController
             }
         }
 
-        $products = $this->productRepository->findAll();
-        $pageTitle = 'Wirtualna półka — SkinHarmony';
+        $pageTitle = 'Dodaj kosmetyk — SkinHarmony';
 
         ob_start();
-        require dirname(__DIR__, 2) . '/public/views/products.html.php';
+        require dirname(__DIR__, 2) . '/public/views/product-create.html.php';
         $content = (string) ob_get_clean();
 
         require dirname(__DIR__, 2) . '/public/views/layout.html.php';

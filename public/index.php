@@ -20,7 +20,9 @@ $routing->post('/products', ProductController::class, 'index');
 $routing->get('/products/{id}', ProductController::class, 'show');
 $routing->get('/routine', DefaultController::class, 'routine');
 $routing->get('/analyzer', DefaultController::class, 'analyzer');
-
+$routing->get('/products', ProductController::class, 'index');
+$routing->get('/products/create', ProductController::class, 'create');
+$routing->post('/products/create', ProductController::class, 'create');
 
 $routeFound = $routing->dispatch(
     $_SERVER['REQUEST_METHOD'],

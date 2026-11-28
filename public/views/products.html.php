@@ -1,61 +1,92 @@
-<section class="page-header">
-    <h1>Wirtualna półka</h1>
-    <p>Twoje kosmetyki zapisane w bazie PostgreSQL.</p>
-</section>
+<div class="app-shell">
+    <nav class="sidebar" aria-label="Nawigacja główna">
+        <a href="/" class="brand">SkinHarmony</a>
+        <ul class="nav-list">
+            <li><a href="/" class="nav-link">Panel główny</a></li>
+            <li><a href="/quiz" class="nav-link">Ankieta i profil skóry</a></li>
+            <li><a href="/products" class="nav-link" aria-current="page">Wirtualna półka</a></li>
+            <li><a href="/routine" class="nav-link">Rutyna pielęgnacyjna</a></li>
+            <li><a href="/analyzer" class="nav-link">Analiza składu INCI</a></li>
+        </ul>
+    </nav>
 
-<?php if (!empty($error)): ?>
-    <div class="alert-error" role="alert">
-        <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
-    </div>
-<?php endif; ?>
+    <main class="page">
+        <header class="hero card">
+            <div>
+                <p class="eyebrow">Zarządzanie kosmetykami</p>
+                <h1>Moja wirtualna półka</h1>
+                <p class="muted">Liczba kosmetyków na półce: <?= count($products) ?></p>
+                <div style="margin-top: 1rem;">
+                    <a href="/products/create" class="btn">+ Dodaj kosmetyk</a>
+                </div>
+            </div>
+            <aside class="score-box" aria-label="Ostrzeżenie PAO">
+                <div>
+                    <p class="badge badge--warning">Alerty PAO</p>
+                    <p class="muted">Sprawdzaj produkty ze statusem „expiring”, aby zużyć je na czas.</p>
+                </div>
+            </aside>
+        </header>
 
-<section class="card">
-    <h2>Dodaj kosmetyk</h2>
-    <form method="POST" action="/products" class="product-form">
-        <div class="form-group">
-            <label for="name">Nazwa kosmetyku</label>
-            <input type="text" id="name" name="name" required maxlength="150" placeholder="np. Serum z niacynamidem 10%">
-        </div>
-
-        <div class="form-group">
-            <label for="description">Opis / składniki aktywne</label>
-            <textarea id="description" name="description" rows="3" placeholder="Opcjonalny opis..."></textarea>
-        </div>
-
-        <div class="form-group">
-            <label for="status">Status</label>
-            <select id="status" name="status">
-                <option value="fresh">Świeży (fresh)</option>
-                <option value="active" selected>W użyciu (active)</option>
-                <option value="expiring">Kończy się / blisko daty (expiring)</option>
-            </select>
-        </div>
-
-        <button type="submit" class="btn">Dodaj na półkę</button>
-    </form>
-</section>
-
-<section class="products-grid">
-    <?php if (empty($products)): ?>
-        <p>Półka jest jeszcze pusta. Dodaj pierwszy kosmetyk powyżej.</p>
-    <?php else: ?>
-        <?php foreach ($products as $product): ?>
-            <article class="card product-card">
-                <div class="product-card-header">
-                    <h3><?= htmlspecialchars($product->getName(), ENT_QUOTES, 'UTF-8') ?></h3>
-                    <span class="badge badge-<?= htmlspecialchars($product->getStatus(), ENT_QUOTES, 'UTF-8') ?>">
-                        <?= htmlspecialchars($product->getStatus(), ENT_QUOTES, 'UTF-8') ?>
-                    </span>
+        <section class="card" aria-label="Wyszukiwanie i filtrowanie">
+            <form action="/products" method="get" class="filter-bar">
+                <div class="field">
+                    <label for="search-product">Szukaj wg nazwy, marki lub składnika INCI:</label>
+                    <input type="search" id="search-product" name="q" class="input" placeholder="np. CeraVe, Witamina C...">
                 </div>
 
-                <?php if ($product->getDescription() !== null): ?>
-                    <p><?= htmlspecialchars($product->getDescription(), ENT_QUOTES, 'UTF-8') ?></p>
-                <?php endif; ?>
+                <div class="field">
+                    <label for="sort-product">Sortuj:</label>
+                    <select id="sort-product" name="sort" class="input">
+                        <option value="pao_asc">Najkrótsze PAO (termin ważności)</option>
+                        <option value="name_asc">Nazwa A-Z</option>
+                    </select>
+                </div>
 
-                <small>
-                    Dodano: <?= htmlspecialchars($product->getCreatedAt()?->format('Y-m-d H:i') ?? '', ENT_QUOTES, 'UTF-8') ?>
-                </small>
-            </article>
-        <?php endforeach; ?>
-    <?php endif; ?>
-</section>
+                <button type="submit" class="btn">Filtruj</button>
+            </form>
+        </section>
+
+        <section aria-labelledby="shelf-list-heading">
+            <h2 id="shelf-list-heading" class="section-title">Kosmetyki na półce</h2>
+
+            <?php if (empty($products)): ?>
+                <div class="card">
+                    <p class="muted">Półka jest jeszcze pusta. Kliknij „+ Dodaj kosmetyk”, aby dodać pierwszy produkt.</p>
+                </div>
+            <?php else: ?>
+                <div class="products-grid">
+                    <?php foreach ($products as $product): ?>
+                        <?php
+                        $status = $product->getStatus();
+                        $badgeClass = match ($status) {
+                            'expiring' => 'badge--warning',
+                            'fresh' => 'badge--success',
+                            default => '',
+                        };
+                        $statusLabel = match ($status) {
+                            'expiring' => 'Alert PAO • Kończy się',
+                            'fresh' => 'Świeży',
+                            default => 'W użyciu',
+                        };
+                        ?>
+                        <article class="card product-card">
+                            <p class="badge <?= $badgeClass ?>">
+                                <?= htmlspecialchars($statusLabel, ENT_QUOTES, 'UTF-8') ?>
+                            </p>
+                            <h3><?= htmlspecialchars($product->getName(), ENT_QUOTES, 'UTF-8') ?></h3>
+
+                            <?php if ($product->getDescription() !== null): ?>
+                                <p class="muted"><?= htmlspecialchars($product->getDescription(), ENT_QUOTES, 'UTF-8') ?></p>
+                            <?php endif; ?>
+
+                            <p class="muted">
+                                <small>Dodano: <?= htmlspecialchars($product->getCreatedAt()?->format('Y-m-d H:i') ?? '', ENT_QUOTES, 'UTF-8') ?></small>
+                            </p>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </section>
+    </main>
+</div>
