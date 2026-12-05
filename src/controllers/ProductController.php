@@ -21,6 +21,8 @@ final class ProductController extends AppController
 
     public function index(): void
     {
+        $this->requireLogin();
+
         $products = $this->productRepository->findAll();
         $pageTitle = 'Wirtualna półka — SkinHarmony';
 
@@ -33,6 +35,8 @@ final class ProductController extends AppController
 
     public function create(): void
     {
+        $this->requireLogin();
+
         $error = null;
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
