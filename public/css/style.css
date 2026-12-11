@@ -483,3 +483,107 @@ html {
     transition: none;
   }
 }
+
+/* Spójne pola formularzy i skalowanie na każdym ekranie */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.field label {
+    font-weight: 500;
+    font-size: 0.92rem;
+}
+
+.input,
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="password"],
+select,
+textarea {
+    width: 100%;
+    max-width: 100%;
+    padding: 0.65rem 0.85rem;
+    font: inherit;
+    color: inherit;
+    background-color: transparent;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    border-radius: 12px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 110px;
+}
+
+.input:focus,
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #6b4e5b;
+    box-shadow: 0 0 0 3px rgba(107, 78, 91, 0.15);
+}
+
+/* Pasek filtrowania na wirtualnej półce */
+.filter-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.filter-bar .field {
+    margin-bottom: 0;
+}
+
+@media (min-width: 768px) {
+    .filter-bar {
+        flex-direction: row;
+        align-items: flex-end;
+        flex-wrap: wrap;
+    }
+
+    .filter-bar .field {
+        flex: 1 1 220px;
+    }
+}
+
+/* Sekcja zalogowanego użytkownika w nawigacji (pozioma na małym ekranie) */
+.nav-user {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding-left: 0.75rem;
+    border-left: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.nav-user-label {
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+/* Na dużym ekranie sidebar wraca do pionowej kolumny */
+@media (min-width: 960px) {
+    .nav-user {
+        flex-direction: column;
+        align-items: flex-start;
+        width: 100%;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        padding-left: 0;
+        border-left: none;
+        border-top: 1px solid rgba(128, 128, 128, 0.2);
+    }
+}
