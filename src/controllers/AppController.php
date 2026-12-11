@@ -27,16 +27,37 @@ abstract class AppController
         require $templatePath;
     }
 
+    protected function isPost(): bool
+    {
+        return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+    }
+
+    protected function redirect(string $path): never
+    {
+        header('Location: ' . $path, true, 303);
+        exit;
+    }
+
     protected function requireLogin(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
+        if (empty($_SESSION['user_id'])) {
+            $this->redirect('/login');
+        }
+    }
+
+    protected function csrfToken(): string
+    {
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
         }
 
-        if (empty($_SESSION['user_id'])) {
-            header('Location: /login');
-            exit;
-        }
+        return $_SESSION['csrf_token'];
+    }
+
+    protected function isCsrfTokenValid(string $token): bool
+    {
+        return isset($_SESSION['csrf_token'])
+            && hash_equals($_SESSION['csrf_token'], $token);
     }
 
 }

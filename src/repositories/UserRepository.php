@@ -17,9 +17,10 @@ final class UserRepository
     public function findByEmail(string $email): ?User
     {
         $stmt = $this->pdo->prepare('
-            SELECT id, email, password, name, created_at
+            SELECT id, email, password_hash, name, created_at
             FROM users
-            WHERE email = :email
+            WHERE LOWER(email) = LOWER(:email)
+            LIMIT 1
         ');
         $stmt->execute(['email' => $email]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -31,7 +32,7 @@ final class UserRepository
         return new User(
             (int) $row['id'],
             (string) $row['email'],
-            (string) $row['password'],
+            (string) $row['password_hash'],
             (string) $row['name'],
             new DateTimeImmutable((string) $row['created_at']),
         );
@@ -40,12 +41,12 @@ final class UserRepository
     public function save(User $user): void
     {
         $stmt = $this->pdo->prepare('
-            INSERT INTO users (email, password, name)
-            VALUES (:email, :password, :name)
+            INSERT INTO users (email, password_hash, name)
+            VALUES (:email, :password_hash, :name)
         ');
         $stmt->execute([
             'email' => $user->getEmail(),
-            'password' => $user->getPassword(),
+            'password_hash' => $user->getPassword(),
             'name' => $user->getName(),
         ]);
     }
