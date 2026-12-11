@@ -23,7 +23,8 @@ final class ProductController extends AppController
     {
         $this->requireLogin();
 
-        $products = $this->productRepository->findAll();
+        $userId = (int) $_SESSION['user_id'];
+        $products = $this->productRepository->findAllByUserId($userId);
         $pageTitle = 'Wirtualna półka — SkinHarmony';
 
         ob_start();
@@ -43,6 +44,7 @@ final class ProductController extends AppController
             $name = trim((string) ($_POST['name'] ?? ''));
             $description = trim((string) ($_POST['description'] ?? ''));
             $status = (string) ($_POST['status'] ?? 'active');
+            $userId = (int) $_SESSION['user_id'];
 
             if ($name === '') {
                 $error = 'Nazwa kosmetyku jest wymagana.';
@@ -53,6 +55,8 @@ final class ProductController extends AppController
                         $name,
                         $description === '' ? null : $description,
                         $status,
+                        null,
+                        $userId,
                     );
                     $this->productRepository->save($product);
 

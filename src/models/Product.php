@@ -14,18 +14,13 @@ final class Product
         private ?string $description,
         private string $status,
         private ?DateTimeImmutable $createdAt = null,
-        private ?DateTimeImmutable $updatedAt = null,
+        private ?int $userId = null,
     ) {
     }
 
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function setId(int $id): void
-    {
-        $this->id = $id;
     }
 
     public function getName(): string
@@ -48,8 +43,8 @@ final class Product
         return $this->createdAt;
     }
 
-    public function getUpdatedAt(): ?DateTimeImmutable
+    public function getUserId(): ?int
     {
-        return $this->updatedAt;
+        return $this->userId;
     }
 }
