@@ -28,6 +28,7 @@ use App\Controller\DefaultController;
 use App\Controller\ProductController;
 use App\Controller\SecurityController;
 use App\Controller\RoutineController;
+use App\Controller\AnalyzerController;
 use App\Routing;
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
@@ -42,7 +43,9 @@ $routing->get('/quiz', DefaultController::class, 'quiz');
 $routing->get('/routine', RoutineController::class, 'index');
 $routing->post('/routine/add', RoutineController::class, 'add');
 $routing->post('/routine/delete', RoutineController::class, 'delete');
-$routing->get('/analyzer', DefaultController::class, 'analyzer');
+$routing->get('/analyzer', AnalyzerController::class, 'index');
+$routing->post('/analyzer', AnalyzerController::class, 'index');
+$routing->post('/analyzer/save', AnalyzerController::class, 'save');
 
 $routing->get('/products', ProductController::class, 'index');
 $routing->get('/products/create', ProductController::class, 'create');
