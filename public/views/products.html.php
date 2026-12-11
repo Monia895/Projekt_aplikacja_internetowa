@@ -1,83 +1,84 @@
+<?php
+$search = $search ?? '';
+$sort = $sort ?? 'newest';
+
+$statusLabels = [
+    'fresh' => ['label' => 'Świeży', 'class' => 'badge badge--success'],
+    'active' => ['label' => 'W użyciu', 'class' => 'badge'],
+    'expiring' => ['label' => 'Blisko daty', 'class' => 'badge badge--warning'],
+];
+?>
 <div class="app-shell">
     <?php require __DIR__ . '/partials/sidebar.html.php'; ?>
 
     <main class="page">
         <header class="hero card">
             <div>
-                <p class="eyebrow">Zarządzanie kosmetykami</p>
-                <h1>Moja wirtualna półka</h1>
-                <p class="muted">Liczba kosmetyków na półce: <?= count($products) ?></p>
-                <div style="margin-top: 1rem;">
-                    <a href="/products/create" class="btn">+ Dodaj kosmetyk</a>
-                </div>
+                <p class="eyebrow">Twoja kolekcja</p>
+                <h1>Wirtualna półka</h1>
+                <p class="muted">Zarządzaj otwartymi kosmetykami, sprawdzaj status i termin przydatności.</p>
             </div>
-            <aside class="score-box" aria-label="Ostrzeżenie PAO">
-                <div>
-                    <p class="badge badge--warning">Alerty PAO</p>
-                    <p class="muted">Sprawdzaj produkty ze statusem „expiring”, aby zużyć je na czas.</p>
-                </div>
-            </aside>
+            <div>
+                <a href="/products/create" class="btn">+ Dodaj kosmetyk</a>
+            </div>
         </header>
 
-        <section class="card" aria-label="Wyszukiwanie i filtrowanie">
-            <form action="/products" method="get" class="filter-bar">
+        <section class="card">
+            <form method="GET" action="/products" class="filter-bar">
                 <div class="field">
-                    <label for="search-product">Szukaj wg nazwy, marki lub składnika INCI:</label>
-                    <input type="search" id="search-product" name="q" class="input" placeholder="np. CeraVe, Witamina C...">
+                    <label for="q">Szukaj wg nazwy lub składnika:</label>
+                    <input
+                        type="search"
+                        id="q"
+                        name="q"
+                        class="input"
+                        value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>"
+                        placeholder="np. kwas glikolowy, wąkrota..."
+                    >
                 </div>
 
                 <div class="field">
-                    <label for="sort-product">Sortuj:</label>
-                    <select id="sort-product" name="sort" class="input">
-                        <option value="pao_asc">Najkrótsze PAO (termin ważności)</option>
-                        <option value="name_asc">Nazwa A-Z</option>
+                    <label for="sort">Sortuj:</label>
+                    <select id="sort" name="sort" class="input">
+                        <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Najnowsze na półce</option>
+                        <option value="status" <?= $sort === 'status' ? 'selected' : '' ?>>Pilność (najpierw kończące się)</option>
+                        <option value="name_asc" <?= $sort === 'name_asc' ? 'selected' : '' ?>>Alfabetycznie (A–Z)</option>
+                        <option value="oldest" <?= $sort === 'oldest' ? 'selected' : '' ?>>Najstarsze na półce</option>
                     </select>
                 </div>
 
-                <button type="submit" class="btn">Filtruj</button>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button type="submit" class="btn">Filtruj</button>
+                    <?php if ($search !== '' || $sort !== 'newest'): ?>
+                        <a href="/products" class="btn btn--secondary">Wyczyść</a>
+                    <?php endif; ?>
+                </div>
             </form>
         </section>
 
-        <section aria-labelledby="shelf-list-heading">
-            <h2 id="shelf-list-heading" class="section-title">Kosmetyki na półce</h2>
-
-            <?php if (empty($products)): ?>
-                <div class="card">
-                    <p class="muted">Półka jest jeszcze pusta. Kliknij „+ Dodaj kosmetyk”, aby dodać pierwszy produkt.</p>
-                </div>
-            <?php else: ?>
-                <div class="products-grid">
-                    <?php foreach ($products as $product): ?>
-                        <?php
-                        $status = $product->getStatus();
-                        $badgeClass = match ($status) {
-                            'expiring' => 'badge--warning',
-                            'fresh' => 'badge--success',
-                            default => '',
-                        };
-                        $statusLabel = match ($status) {
-                            'expiring' => 'Alert PAO • Kończy się',
-                            'fresh' => 'Świeży',
-                            default => 'W użyciu',
-                        };
-                        ?>
-                        <article class="card product-card">
-                            <p class="badge <?= $badgeClass ?>">
-                                <?= htmlspecialchars($statusLabel, ENT_QUOTES, 'UTF-8') ?>
-                            </p>
-                            <h3><?= htmlspecialchars($product->getName(), ENT_QUOTES, 'UTF-8') ?></h3>
-
-                            <?php if ($product->getDescription() !== null): ?>
-                                <p class="muted"><?= htmlspecialchars($product->getDescription(), ENT_QUOTES, 'UTF-8') ?></p>
-                            <?php endif; ?>
-
-                            <p class="muted">
-                                <small>Dodano: <?= htmlspecialchars($product->getCreatedAt()?->format('Y-m-d H:i') ?? '', ENT_QUOTES, 'UTF-8') ?></small>
-                            </p>
-                        </article>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
-        </section>
+        <?php if (empty($products)): ?>
+            <section class="card">
+                <p class="muted">
+                    <?= $search !== '' ? 'Brak kosmetyków pasujących do wyszukiwania.' : 'Twoja półka jest jeszcze pusta. Dodaj pierwszy kosmetyk!' ?>
+                </p>
+            </section>
+        <?php else: ?>
+            <section class="grid">
+                <?php foreach ($products as $product): ?>
+                    <?php
+                    $statusInfo = $statusLabels[$product->getStatus()] ?? ['label' => $product->getStatus(), 'class' => 'badge'];
+                    ?>
+                    <article class="card">
+                        <p class="<?= htmlspecialchars($statusInfo['class'], ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars($statusInfo['label'], ENT_QUOTES, 'UTF-8') ?>
+                        </p>
+                        <h2><?= htmlspecialchars($product->getName(), ENT_QUOTES, 'UTF-8') ?></h2>
+                        <?php if ($product->getDescription() !== null): ?>
+                            <p class="muted"><?= htmlspecialchars($product->getDescription(), ENT_QUOTES, 'UTF-8') ?></p>
+                        <?php endif; ?>
+                    </article>
+                <?php endforeach; ?>
+            </section>
+        <?php endif; ?>
     </main>
 </div>

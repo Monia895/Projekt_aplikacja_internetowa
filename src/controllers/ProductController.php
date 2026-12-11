@@ -24,7 +24,10 @@ final class ProductController extends AppController
         $this->requireLogin();
 
         $userId = (int) $_SESSION['user_id'];
-        $products = $this->productRepository->findAllByUserId($userId);
+        $search = trim((string) ($_GET['q'] ?? ''));
+        $sort = (string) ($_GET['sort'] ?? 'newest');
+
+        $products = $this->productRepository->findAllByUserId($userId, $search, $sort);
         $pageTitle = 'Wirtualna półka — SkinHarmony';
 
         ob_start();

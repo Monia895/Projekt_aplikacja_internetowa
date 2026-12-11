@@ -17,15 +17,31 @@ final class ProductRepository
     /**
      * @return Product[]
      */
-    public function findAllByUserId(int $userId): array
+    public function findAllByUserId(int $userId, string $search = '', string $sort = 'newest'): array
     {
-        $stmt = $this->pdo->prepare('
+        $sql = '
             SELECT id, user_id, name, description, status, created_at
             FROM products
             WHERE user_id = :user_id
-            ORDER BY created_at DESC
-        ');
-        $stmt->execute(['user_id' => $userId]);
+        ';
+        $params = ['user_id' => $userId];
+
+        if ($search !== '') {
+            $sql .= " AND (name ILIKE :search OR COALESCE(description, '') ILIKE :search)";
+            $params['search'] = '%' . $search . '%';
+        }
+
+        $orderBy = match ($sort) {
+            'oldest' => 'created_at ASC',
+            'name_asc' => 'name ASC',
+            'status' => "CASE status WHEN 'expiring' THEN 1 WHEN 'active' THEN 2 WHEN 'fresh' THEN 3 ELSE 4 END ASC, created_at DESC",
+            default => 'created_at DESC',
+        };
+
+        $sql .= ' ORDER BY ' . $orderBy;
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
 
         $products = [];
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
