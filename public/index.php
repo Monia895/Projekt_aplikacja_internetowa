@@ -34,6 +34,8 @@ require_once dirname(__DIR__) . '/vendor/autoload.php';
 $routing = new Routing();
 
 // TRASY DLA SKIN HARMONY
+$routing->get('/quiz', DefaultController::class, 'quiz');
+$routing->post('/quiz', DefaultController::class, 'quiz');
 $routing->get('/', DefaultController::class, 'index');
 $routing->get('/quiz', DefaultController::class, 'quiz');
 $routing->get('/routine', DefaultController::class, 'routine');
