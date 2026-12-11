@@ -1,14 +1,5 @@
 <div class="app-shell">
-    <nav class="sidebar" aria-label="Nawigacja główna">
-        <a href="/" class="brand">SkinHarmony</a>
-        <ul class="nav-list">
-            <li><a href="/" class="nav-link">Panel główny</a></li>
-            <li><a href="/quiz" class="nav-link">Ankieta i profil skóry</a></li>
-            <li><a href="/products" class="nav-link">Wirtualna półka</a></li>
-            <li><a href="/routine" class="nav-link">Rutyna pielęgnacyjna</a></li>
-            <li><a href="/analyzer" class="nav-link" aria-current="page">Analiza składu INCI</a></li>
-        </ul>
-    </nav>
+    <?php require __DIR__ . '/partials/sidebar.html.php'; ?>
 
     <main class="page">
         <header class="card">
