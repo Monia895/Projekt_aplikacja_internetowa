@@ -21,38 +21,52 @@ final class SecurityController extends AppController
 
     public function register(): void
     {
-        $error = null;
+        $errors = [];
+        $form = ['name' => '', 'email' => ''];
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if ($this->isPost()) {
             $name = trim((string) ($_POST['name'] ?? ''));
-            $email = trim((string) ($_POST['email'] ?? ''));
+            $email = mb_strtolower(trim((string) ($_POST['email'] ?? '')));
             $password = (string) ($_POST['password'] ?? '');
-            $confirmPassword = (string) ($_POST['confirm_password'] ?? '');
+            $confirmation = (string) ($_POST['passwordConfirmation'] ?? '');
+            $token = (string) ($_POST['csrfToken'] ?? '');
 
-            if ($name === '' || $email === '' || $password === '') {
-                $error = 'Wszystkie pola są wymagane.';
-            } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $error = 'Podaj poprawny adres e-mail.';
-            } elseif (strlen($password) < 6) {
-                $error = 'Hasło musi mieć co najmniej 6 znaków.';
-            } elseif ($password !== $confirmPassword) {
-                $error = 'Hasła nie są identyczne.';
-            } elseif ($this->userRepository->findByEmail($email) !== null) {
-                $error = 'Konto z tym adresem e-mail już istnieje.';
-            } else {
+            $form = ['name' => $name, 'email' => $email];
+
+            if (!$this->isCsrfTokenValid($token)) {
+                http_response_code(403);
+                $errors[] = 'Formularz wygasł. Odśwież stronę i spróbuj ponownie.';
+            }
+            if ($name === '') {
+                $errors[] = 'Podaj imię i nazwisko.';
+            }
+            if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                $errors[] = 'Podaj poprawny adres e-mail.';
+            }
+            if (mb_strlen($password) < 8) {
+                $errors[] = 'Hasło musi mieć co najmniej 8 znaków.';
+            }
+            if ($password !== $confirmation) {
+                $errors[] = 'Hasła nie są takie same.';
+            }
+            if ($errors === [] && $this->userRepository->findByEmail($email) !== null) {
+                $errors[] = 'Konto dla tego adresu już istnieje.';
+            }
+
+            if ($errors === []) {
                 try {
-                    $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-                    $user = new User(null, $email, $hashedPassword, $name);
+                    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+                    $user = new User(null, $email, $passwordHash, $name);
                     $this->userRepository->save($user);
 
-                    header('Location: /login?registered=1');
-                    exit;
+                    $this->redirect('/login?registered=1');
                 } catch (PDOException) {
-                    $error = 'Nie udało się utworzyć konta. Spróbuj ponownie.';
+                    $errors[] = 'Konto dla tego adresu już istnieje.';
                 }
             }
         }
 
+        $csrfToken = $this->csrfToken();
         $pageTitle = 'Rejestracja — SkinHarmony';
 
         ob_start();
@@ -64,32 +78,36 @@ final class SecurityController extends AppController
 
     public function login(): void
     {
-        $error = null;
+        $errors = [];
+        $email = '';
         $success = isset($_GET['registered']) ? 'Konto zostało utworzone. Możesz się zalogować.' : null;
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $email = trim((string) ($_POST['email'] ?? ''));
+        if ($this->isPost()) {
+            $email = mb_strtolower(trim((string) ($_POST['email'] ?? '')));
             $password = (string) ($_POST['password'] ?? '');
+            $token = (string) ($_POST['csrfToken'] ?? '');
 
-            $user = $this->userRepository->findByEmail($email);
-
-            if ($user === null || !password_verify($password, $user->getPassword())) {
-                $error = 'Nieprawidłowy adres e-mail lub hasło.';
+            if (!$this->isCsrfTokenValid($token)) {
+                http_response_code(403);
+                $errors[] = 'Formularz wygasł. Odśwież stronę i spróbuj ponownie.';
             } else {
-                if (session_status() === PHP_SESSION_NONE) {
-                    session_start();
+                $user = $this->userRepository->findByEmail($email);
+
+                if ($user === null || !password_verify($password, $user->getPassword())) {
+                    $errors[] = 'Nieprawidłowy e-mail lub hasło.';
+                } else {
+                    session_regenerate_id(true);
+                    $_SESSION['user_id'] = (int) $user->getId();
+                    $_SESSION['user_email'] = $user->getEmail();
+                    $_SESSION['user_name'] = $user->getName();
+                    $_SESSION['logged_in_at'] = time();
+
+                    $this->redirect('/products');
                 }
-
-                session_regenerate_id(true);
-                $_SESSION['user_id'] = $user->getId();
-                $_SESSION['user_email'] = $user->getEmail();
-                $_SESSION['user_name'] = $user->getName();
-
-                header('Location: /products');
-                exit;
             }
         }
 
+        $csrfToken = $this->csrfToken();
         $pageTitle = 'Logowanie — SkinHarmony';
 
         ob_start();
@@ -101,14 +119,9 @@ final class SecurityController extends AppController
 
     public function logout(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
-
         $_SESSION = [];
         session_destroy();
 
-        header('Location: /login');
-        exit;
+        $this->redirect('/login');
     }
 }

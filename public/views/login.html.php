@@ -1,11 +1,8 @@
+<?php
+$email = $email ?? '';
+?>
 <div class="app-shell">
-    <nav class="sidebar" aria-label="Nawigacja główna">
-        <a href="/" class="brand">SkinHarmony</a>
-        <ul class="nav-list">
-            <li><a href="/login" class="nav-link" aria-current="page">Logowanie</a></li>
-            <li><a href="/register" class="nav-link">Rejestracja</a></li>
-        </ul>
-    </nav>
+    <?php require __DIR__ . '/partials/sidebar.html.php'; ?>
 
     <main class="page">
         <header class="hero card">
@@ -19,25 +16,43 @@
         <?php if (!empty($success)): ?>
             <div class="card" role="status">
                 <p class="badge badge--success">Sukces</p>
-                <p><?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?></p>
+                <p><?= htmlspecialchars((string) $success, ENT_QUOTES, 'UTF-8') ?></p>
             </div>
         <?php endif; ?>
 
-        <?php if (!empty($error)): ?>
-            <div class="card" role="alert">
-                <p class="badge badge--warning">Błąd</p>
-                <p><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+        <?php if (($errors ?? []) !== []): ?>
+            <div class="card auth-form__errors" role="alert">
+                <p class="badge badge--warning">Błąd logowania</p>
+                <ul style="margin: 0.5rem 0 0 1.25rem;">
+                    <?php foreach ($errors as $error): ?>
+                        <li><?= htmlspecialchars((string) $error, ENT_QUOTES, 'UTF-8') ?></li>
+                    <?php endforeach; ?>
+                </ul>
             </div>
         <?php endif; ?>
 
         <section class="card">
             <form method="POST" action="/login">
+                <input
+                    type="hidden"
+                    name="csrfToken"
+                    value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>"
+                >
+
                 <div class="field">
                     <label for="email">Adres e-mail</label>
-                    <input type="email" id="email" name="email" class="input" required placeholder="anna@example.com">
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        class="input"
+                        required
+                        value="<?= htmlspecialchars((string) $email, ENT_QUOTES, 'UTF-8') ?>"
+                        placeholder="anna@example.com"
+                    >
                 </div>
 
-                <div class="field" style="margin-top: 1rem;">
+                <div class="field">
                     <label for="password">Hasło</label>
                     <input type="password" id="password" name="password" class="input" required>
                 </div>
