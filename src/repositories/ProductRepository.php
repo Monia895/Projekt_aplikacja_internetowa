@@ -71,4 +71,30 @@ final class ProductRepository
             'status' => $product->getStatus(),
         ]);
     }
+
+    public function updateStatus(int $productId, int $userId, string $status): void
+    {
+        $stmt = $this->pdo->prepare('
+            UPDATE products
+            SET status = :status
+            WHERE id = :id AND user_id = :user_id
+        ');
+        $stmt->execute([
+            'status' => $status,
+            'id' => $productId,
+            'user_id' => $userId,
+        ]);
+    }
+
+    public function delete(int $productId, int $userId): void
+    {
+        $stmt = $this->pdo->prepare('
+            DELETE FROM products
+            WHERE id = :id AND user_id = :user_id
+        ');
+        $stmt->execute([
+            'id' => $productId,
+            'user_id' => $userId,
+        ]);
+    }
 }

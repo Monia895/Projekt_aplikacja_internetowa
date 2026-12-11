@@ -25,6 +25,8 @@ $routing->get('/products', ProductController::class, 'index');
 $routing->get('/products/create', ProductController::class, 'create');
 $routing->post('/products/create', ProductController::class, 'create');
 $routing->get('/products/{id}', ProductController::class, 'show');
+$routing->post('/products/status', ProductController::class, 'updateStatus');
+$routing->post('/products/delete', ProductController::class, 'delete');
 
 $routing->get('/register', SecurityController::class, 'register');
 $routing->post('/register', SecurityController::class, 'register');

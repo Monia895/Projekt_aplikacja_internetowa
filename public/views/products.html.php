@@ -68,14 +68,40 @@ $statusLabels = [
                     <?php
                     $statusInfo = $statusLabels[$product->getStatus()] ?? ['label' => $product->getStatus(), 'class' => 'badge'];
                     ?>
-                    <article class="card">
-                        <p class="<?= htmlspecialchars($statusInfo['class'], ENT_QUOTES, 'UTF-8') ?>">
-                            <?= htmlspecialchars($statusInfo['label'], ENT_QUOTES, 'UTF-8') ?>
-                        </p>
-                        <h2><?= htmlspecialchars($product->getName(), ENT_QUOTES, 'UTF-8') ?></h2>
-                        <?php if ($product->getDescription() !== null): ?>
-                            <p class="muted"><?= htmlspecialchars($product->getDescription(), ENT_QUOTES, 'UTF-8') ?></p>
-                        <?php endif; ?>
+                    <article class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+                        <div>
+                            <p class="<?= htmlspecialchars($statusInfo['class'], ENT_QUOTES, 'UTF-8') ?>">
+                                <?= htmlspecialchars($statusInfo['label'], ENT_QUOTES, 'UTF-8') ?>
+                            </p>
+                            <h2><?= htmlspecialchars($product->getName(), ENT_QUOTES, 'UTF-8') ?></h2>
+                            <?php if ($product->getDescription() !== null): ?>
+                                <p class="muted"><?= htmlspecialchars($product->getDescription(), ENT_QUOTES, 'UTF-8') ?></p>
+                            <?php endif; ?>
+                        </div>
+
+                        <div style="display: flex; gap: 0.5rem; align-items: center; padding-top: 0.75rem; border-top: 1px solid rgba(128, 128, 128, 0.2);">
+                            <form method="POST" action="/products/status" style="flex: 1; margin: 0;">
+                                <input type="hidden" name="id" value="<?= (int) $product->getId() ?>">
+                                <select
+                                    name="status"
+                                    class="input"
+                                    aria-label="Zmień status kosmetyku"
+                                    onchange="this.form.submit()"
+                                    style="padding: 0.4rem 0.65rem; font-size: 0.85rem;"
+                                >
+                                    <option value="fresh" <?= $product->getStatus() === 'fresh' ? 'selected' : '' ?>>Świeży</option>
+                                    <option value="active" <?= $product->getStatus() === 'active' ? 'selected' : '' ?>>W użyciu</option>
+                                    <option value="expiring" <?= $product->getStatus() === 'expiring' ? 'selected' : '' ?>>Blisko daty</option>
+                                </select>
+                            </form>
+
+                            <form method="POST" action="/products/delete" style="margin: 0;" onsubmit="return confirm('Na pewno usunąć ten kosmetyk z półki?');">
+                                <input type="hidden" name="id" value="<?= (int) $product->getId() ?>">
+                                <button type="submit" class="btn btn--secondary" style="padding: 0.4rem 0.75rem; font-size: 0.85rem;">
+                                    Usuń
+                                </button>
+                            </form>
+                        </div>
                     </article>
                 <?php endforeach; ?>
             </section>
