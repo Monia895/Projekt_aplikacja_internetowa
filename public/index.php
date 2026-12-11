@@ -16,6 +16,14 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 use App\Controller\DefaultController;
 use App\Controller\ProductController;
 use App\Controller\SecurityController;
@@ -42,7 +50,7 @@ $routing->get('/register', SecurityController::class, 'register');
 $routing->post('/register', SecurityController::class, 'register');
 $routing->get('/login', SecurityController::class, 'login');
 $routing->post('/login', SecurityController::class, 'login');
-$routing->get('/logout', SecurityController::class, 'logout');
+$routing->post('/logout', SecurityController::class, 'logout');
 
 // OCHRONA TRAS PRZED NIEZALOGOWANYMI UŻYTKOWNIKAMI
 $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';

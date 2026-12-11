@@ -119,9 +119,32 @@ final class SecurityController extends AppController
 
     public function logout(): void
     {
-        $_SESSION = [];
-        session_destroy();
+        if (!$this->isPost()) {
+            $this->redirect('/');
+        }
 
+        $token = (string) ($_POST['csrfToken'] ?? '');
+
+        if (!$this->isCsrfTokenValid($token)) {
+            http_response_code(403);
+            exit('Invalid CSRF token');
+        }
+
+        $_SESSION = [];
+
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+            setcookie(session_name(), '', [
+                'expires' => time() - 42000,
+                'path' => $params['path'],
+                'domain' => $params['domain'],
+                'secure' => $params['secure'],
+                'httponly' => $params['httponly'],
+                'samesite' => $params['samesite'] ?? 'Lax',
+            ]);
+        }
+
+        session_destroy();
         $this->redirect('/login');
     }
 }

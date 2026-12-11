@@ -1,5 +1,6 @@
 <?php
 $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$sidebarCsrfToken = (string) ($csrfToken ?? $_SESSION['csrf_token'] ?? '');
 ?>
 <nav class="sidebar" aria-label="Nawigacja główna">
     <a href="/" class="brand">SkinHarmony</a>
@@ -15,11 +16,24 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
                 <span class="nav-user-label">
                     Zalogowano jako: <strong><?= htmlspecialchars((string) ($_SESSION['user_name'] ?? ''), ENT_QUOTES, 'UTF-8') ?></strong>
                 </span>
-                <a href="/logout" class="nav-link nav-logout">Wyloguj się</a>
+                <form method="POST" action="/logout" style="margin: 0;">
+                    <input
+                        type="hidden"
+                        name="csrfToken"
+                        value="<?= htmlspecialchars($sidebarCsrfToken, ENT_QUOTES, 'UTF-8') ?>"
+                    >
+                    <button
+                        type="submit"
+                        class="nav-link nav-logout"
+                        style="background: none; border: none; font: inherit; cursor: pointer;"
+                    >
+                        Wyloguj się
+                    </button>
+                </form>
             </li>
         <?php else: ?>
-            <li><a href="/login" class="nav-link">Logowanie</a></li>
-            <li><a href="/register" class="nav-link">Rejestracja</a></li>
+            <li><a href="/login" class="nav-link" <?= $currentPath === '/login' ? 'aria-current="page"' : '' ?>>Logowanie</a></li>
+            <li><a href="/register" class="nav-link" <?= $currentPath === '/register' ? 'aria-current="page"' : '' ?>>Rejestracja</a></li>
         <?php endif; ?>
     </ul>
 </nav>
